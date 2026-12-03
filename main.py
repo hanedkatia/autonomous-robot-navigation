@@ -1,10 +1,17 @@
 
 
+
 from src.robot_navigation.grid import Grid
-from src.robot_navigation.algorithms import bfs
+from src.robot_navigation.algorithms import (
+    bfs,
+    dijkstra,
+    calculate_path_cost
+)
+from src.robot_navigation.visualization import visualize_grid
 
 
 def main():
+
     # 1. Create obstacles
     obstacles = {
         (1, 2),
@@ -12,42 +19,69 @@ def main():
         (3, 3)
     }
 
-    # 2. Create the environment
+    # 2. Define terrain costs
+    terrain_costs = {
+    (0, 2): 3,
+    (1, 0): 8,
+    (1, 1): 8,
+    (1, 3): 3,
+    (2, 0): 8,
+    (2, 3): 8,
+    (3, 1): 3,
+    (3, 2): 3
+}
+
+    # 3. Create the environment
     grid = Grid(
         rows=5,
         cols=5,
-        obstacles=obstacles
+        obstacles=obstacles,
+        terrain_costs=terrain_costs
     )
 
-    # 3. Define start and goal positions
+    # 4. Define start and goal
     start = (0, 0)
     goal = (4, 4)
 
-    # 4. Define the robot's current position
-    robot_position = (2, 2)
-
-    # 5. Display information
-    print("=== ROBOT NAVIGATION ===")
+    # 5. Display environment information
+    print("=== AUTONOMOUS ROBOT NAVIGATION ===")
     print("Grid dimensions:", grid.rows, "x", grid.cols)
-    print("Robot position:", robot_position)
+    print("Start position:", start)
+    print("Goal position:", goal)
     print("Obstacles:", grid.obstacles)
+    print("Terrain costs:", grid.terrain_costs)
 
-    # 6. Check whether the position is valid
-    print("Is position valid?", grid.is_valid(robot_position))
+    # 6. Run BFS
+    bfs_path = bfs(grid, start, goal)
 
-    # 7. Find accessible neighboring positions
-    neighbors = grid.get_neighbors(robot_position)
-    print("Accessible neighbors:", neighbors)
+    print("\n=== BFS RESULTS ===")
+    print("BFS path:", bfs_path)
+    print("BFS path length:", len(bfs_path) - 1 if bfs_path else None)
+    print("BFS total cost:", calculate_path_cost(grid, bfs_path))
 
- # Find the shortest path
-    path = bfs(grid, start, goal)
+    # 7. Run Dijkstra
+    dijkstra_path = dijkstra(grid, start, goal)
 
-    print("Shortest path:", path)
+    print("\n=== DIJKSTRA RESULTS ===")
+    print("Dijkstra path:", dijkstra_path)
+    print(
+        "Dijkstra path length:",
+        len(dijkstra_path) - 1 if dijkstra_path else None
+    )
+    print(
+        "Dijkstra total cost:",
+        calculate_path_cost(grid, dijkstra_path)
+    )
 
-    # Display the grid and the path
-    visualize_grid(grid, start, goal, path)
+    # 8. Visualize BFS path
+    print("\nDisplaying BFS path...")
+    visualize_grid(grid, start, goal, bfs_path)
 
-
+    # 9. Visualize Dijkstra path
+    print("Displaying Dijkstra path...")
+    visualize_grid(grid, start, goal, dijkstra_path)
+    print("BFS total cost:", calculate_path_cost(grid, bfs_path))
+    print("Dijkstra total cost:", calculate_path_cost(grid, dijkstra_path))
 
 if __name__ == "__main__":
     main()

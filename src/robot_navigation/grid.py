@@ -1,9 +1,16 @@
 
+
 class Grid:
-    def __init__(self, rows, cols, obstacles=None):
+    def __init__(self, rows, cols, obstacles=None, terrain_costs=None):
         self.rows = rows
         self.cols = cols
+
         self.obstacles = obstacles if obstacles is not None else set()
+
+        # Cost of entering specific terrain cells
+        self.terrain_costs = (
+            terrain_costs if terrain_costs is not None else {}
+        )
 
     def is_valid(self, position):
         row, col = position
@@ -23,10 +30,10 @@ class Grid:
         row, col = position
 
         directions = [
-            (-1, 0),  # Up
-            (1, 0),   # Down
-            (0, -1),  # Left
-            (0, 1)    # Right
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1)
         ]
 
         neighbors = []
@@ -38,3 +45,6 @@ class Grid:
                 neighbors.append(new_position)
 
         return neighbors
+
+    def get_cost(self, position):
+        return self.terrain_costs.get(position, 1)
