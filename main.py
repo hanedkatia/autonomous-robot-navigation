@@ -50,15 +50,16 @@ def main():
     print("Terrain costs:", grid.terrain_costs)
 
     # 6. Run BFS
-    bfs_path = bfs(grid, start, goal)
+    bfs_path, bfs_explored = bfs(grid, start, goal)
 
     print("\n=== BFS RESULTS ===")
     print("BFS path:", bfs_path)
     print("BFS path length:", len(bfs_path) - 1 if bfs_path else None)
     print("BFS total cost:", calculate_path_cost(grid, bfs_path))
+    print("BFS explored nodes:", bfs_explored)
 
     # 7. Run Dijkstra
-    dijkstra_path = dijkstra(grid, start, goal)
+    dijkstra_path, dijkstra_explored = dijkstra(grid, start, goal)
 
     print("\n=== DIJKSTRA RESULTS ===")
     print("Dijkstra path:", dijkstra_path)
@@ -70,8 +71,10 @@ def main():
         "Dijkstra total cost:",
         calculate_path_cost(grid, dijkstra_path)
     )
+    print("Dijkstra explored nodes:", dijkstra_explored)
+
     # 8. Run A*
-    a_star_path = a_star(grid, start, goal)
+    a_star_path, a_star_explored = a_star(grid, start, goal)
 
     print("\n=== A* RESULTS ===")
     print("A* path:", a_star_path)
@@ -83,6 +86,7 @@ def main():
         "A* total cost:",
         calculate_path_cost(grid, a_star_path)
     )
+    print("A* explored nodes:", a_star_explored)
 
     # 9. Visualize BFS path
     print("\nDisplaying BFS path...")
@@ -100,24 +104,25 @@ def main():
     print("A* total cost:", calculate_path_cost(grid, a_star_path))
 
 
-    # 12. Compare all algorithms
+   
+    # 12. Algorithm comparison
     print("\n--- ALGORITHM COMPARISON ---")
+    print(f"{'Algorithm':<12} {'Cost':<10} {'Length':<10} {'Explored':<10}")
+    print("-" * 42)
 
-    algorithms = {
-        "BFS": bfs_path,
-        "Dijkstra": dijkstra_path,
-        "A*": a_star_path
-    }
+    results = [
+        ("BFS", bfs_path, bfs_explored),
+        ("Dijkstra", dijkstra_path, dijkstra_explored),
+        ("A*", a_star_path, a_star_explored)
+    ]
 
-    for name, path in algorithms.items():
+    for name, path, explored in results:
         if path is None:
-            print(f"{name}: No path found")
+            print(f"{name:<12} No path found")
         else:
-            print(f"\n{name}:")
-            print("Path:", path)
-            print("Path length:", len(path) - 1)
-            print("Total cost:", calculate_path_cost(grid, path))
-
+            cost = calculate_path_cost(grid, path)
+            length = len(path) - 1
+            print(f"{name:<12} {cost:<10} {length:<10} {explored:<10}")
 
 if __name__ == "__main__":
     main()
