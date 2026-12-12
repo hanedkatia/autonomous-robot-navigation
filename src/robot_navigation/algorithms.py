@@ -106,6 +106,81 @@ def dijkstra(grid, start, goal):
     path.reverse()
 
     return path
+
+
+def a_star(grid, start, goal):
+    # 1. Manhattan distance heuristic
+    def heuristic(position):
+        row, col = position
+        goal_row, goal_col = goal
+
+        return abs(row - goal_row) + abs(col - goal_col)
+
+    # 2. Initialize the priority queue
+    priority_queue = [(heuristic(start), 0, start)]
+
+    # 3. Store the shortest known distances
+    distances = {start: 0}
+
+    # 4. Store the parents
+    parents = {start: None}
+
+    while priority_queue:
+
+        # Get the position with the lowest estimated total cost
+        _, current_cost, current = heapq.heappop(priority_queue)
+
+        # Ignore outdated entries
+        if current_cost > distances[current]:
+            continue
+
+        # Have we reached the goal?
+        if current == goal:
+            break
+
+        # Explore accessible neighbors
+        for neighbor in grid.get_neighbors(current):
+
+            move_cost = grid.get_cost(neighbor)
+            new_cost = current_cost + move_cost
+
+            if neighbor not in distances or new_cost < distances[neighbor]:
+
+                distances[neighbor] = new_cost
+                parents[neighbor] = current
+
+                estimated_total_cost = new_cost + heuristic(neighbor)
+
+                heapq.heappush(
+                    priority_queue,
+                    (estimated_total_cost, new_cost, neighbor)
+                )
+
+    # 5. Check whether the goal is reachable
+    if goal not in parents:
+        return None
+
+    # 6. Reconstruct the path
+    path = []
+    current = goal
+
+    while current is not None:
+        path.append(current)
+        current = parents[current]
+
+    path.reverse()
+
+    return path
+
+
+
+
+
+
+
+
+
+
 def calculate_path_cost(grid, path):
     if path is None:
         return None

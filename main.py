@@ -3,9 +3,7 @@
 
 from src.robot_navigation.grid import Grid
 from src.robot_navigation.algorithms import (
-    bfs,
-    dijkstra,
-    calculate_path_cost
+    bfs, dijkstra, a_star, calculate_path_cost
 )
 from src.robot_navigation.visualization import visualize_grid
 
@@ -72,16 +70,54 @@ def main():
         "Dijkstra total cost:",
         calculate_path_cost(grid, dijkstra_path)
     )
+    # 8. Run A*
+    a_star_path = a_star(grid, start, goal)
 
-    # 8. Visualize BFS path
+    print("\n=== A* RESULTS ===")
+    print("A* path:", a_star_path)
+    print(
+        "A* path length:",
+        len(a_star_path) - 1 if a_star_path else None
+    )
+    print(
+        "A* total cost:",
+        calculate_path_cost(grid, a_star_path)
+    )
+
+    # 9. Visualize BFS path
     print("\nDisplaying BFS path...")
     visualize_grid(grid, start, goal, bfs_path)
 
-    # 9. Visualize Dijkstra path
+    # 10. Visualize Dijkstra path
     print("Displaying Dijkstra path...")
     visualize_grid(grid, start, goal, dijkstra_path)
+
+    # 11. Visualize A* path
+    print("Displaying A* path...")
+    visualize_grid(grid, start, goal, a_star_path)
     print("BFS total cost:", calculate_path_cost(grid, bfs_path))
     print("Dijkstra total cost:", calculate_path_cost(grid, dijkstra_path))
+    print("A* total cost:", calculate_path_cost(grid, a_star_path))
+
+
+    # 12. Compare all algorithms
+    print("\n--- ALGORITHM COMPARISON ---")
+
+    algorithms = {
+        "BFS": bfs_path,
+        "Dijkstra": dijkstra_path,
+        "A*": a_star_path
+    }
+
+    for name, path in algorithms.items():
+        if path is None:
+            print(f"{name}: No path found")
+        else:
+            print(f"\n{name}:")
+            print("Path:", path)
+            print("Path length:", len(path) - 1)
+            print("Total cost:", calculate_path_cost(grid, path))
+
 
 if __name__ == "__main__":
     main()
