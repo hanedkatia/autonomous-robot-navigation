@@ -52,6 +52,25 @@ These results illustrate that BFS minimizes the number of steps rather than the 
 
 *Note: Results correspond to specific deterministic test scenarios and are not universal performance guarantees.*
 
+## Benchmark Visualisation
+
+The benchmark compares BFS, Dijkstra and A* across five grid sizes, using randomly generated obstacles and weighted terrain costs.
+
+### Explored Nodes
+![Explored Nodes](results/explored_nodes.png)
+
+### Execution Time
+![Execution Time](results/execution_time.png)
+
+### Path Cost
+![Path Cost](results/path_cost.png)
+
+### Key Findings
+
+On the 50 × 50 benchmark grid, A* explored 67.4% fewer nodes than Dijkstra while achieving the same optimal path cost. It also ran approximately 3.17 times faster in this experiment.
+
+These results demonstrate the benefits of heuristic-based pathfinding in the tested environment.
+
 ## Installation
 
 Clone the repository:
