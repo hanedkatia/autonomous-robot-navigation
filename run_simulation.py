@@ -18,7 +18,8 @@ def main():
         grid=grid,
         start=start,
         goal=goal,
-        algorithm=a_star
+        algorithm=a_star,
+        dynamic_obstacles={2: (0,3) }
     )
 
     success = robot.run()
