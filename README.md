@@ -1,75 +1,86 @@
 # Autonomous Robot Navigation
 
-A Python-based project exploring autonomous navigation in grid environments through classical pathfinding algorithms. The project implements and compares **Breadth-First Search (BFS), Dijkstra's algorithm, and A\*** to investigate their performance in environments with obstacles and different terrain traversal costs.
+A Python-based autonomous robot navigation project implementing and comparing classical pathfinding algorithms in grid-based environments. It explores **Breadth-First Search (BFS), Dijkstra's algorithm, and A\*** in environments with static obstacles, dynamic obstacles, and weighted terrain.
 
 ## Project Overview
 
-The objective is to simulate an autonomous agent navigating from a starting position to a target while avoiding obstacles and minimizing its travel cost.
+The objective is to simulate an autonomous robot navigating from a starting position to a target while avoiding obstacles and minimizing its travel cost.
 
-The environment is represented as a two-dimensional grid in which:
+The environment is represented as a two-dimensional grid where:
 - Cells can be walkable or blocked by obstacles.
 - Different cells can have different traversal costs.
-- The agent can move in four directions: up, down, left, and right.
+- The robot can move in four directions: up, down, left, and right.
+- Dynamic obstacles can appear during navigation, requiring the robot to recalculate its path.
 
 ## Implemented Algorithms
 
 | Algorithm | Description |
-| BFS | Finds a path with the minimum number of steps in an unweighted grid. |
-| Dijkstra | Finds a minimum-cost path in a weighted environment. |
+|---|---|
+| BFS | Finds the path with the fewest steps in an unweighted grid. |
+| Dijkstra | Finds an optimal minimum-cost path in weighted environments. |
 | A* | Uses the Manhattan distance heuristic to guide the search toward the goal. |
 
-All three algorithms return the computed path and the number of explored nodes.
+All algorithms return the computed path and the number of explored nodes.
 
 ## Features
 
 - Grid-based environment modeling.
-- Obstacle generation and terrain cost configuration.
-- Pathfinding using BFS, Dijkstra, and A*.
-- Path cost calculation.
-- Visualization of computed paths.
-- Comparison of path length, total cost, and explored nodes.
-- Benchmarking across different grid sizes.
-- Automated tests using `pytest`.
+- Static obstacle management.
+- Weighted terrain and traversal cost calculation.
+- BFS, Dijkstra, and A* pathfinding.
+- Dynamic obstacle detection and path recalculation.
+- Robot movement simulation.
+- Animated visualization of robot navigation.
+- Performance comparison between pathfinding algorithms.
+- Automated benchmarking across multiple grid sizes.
+- Graphical performance analysis using Matplotlib.
+- Automated testing with Pytest.
+
+## Dynamic Obstacle Simulation
+
+The robot can encounter obstacles that appear during navigation.
+
+When a new obstacle appears:
+1. The obstacle is added to the environment.
+2. The current path is recalculated.
+3. The robot follows the updated path.
+4. Navigation continues until the goal is reached or no valid path exists.
+
+This feature demonstrates the ability to adapt navigation decisions to changes in the environment.
 
 ## Benchmark Results
 
-The algorithms were evaluated on deterministic randomly generated grids with obstacles and variable terrain costs.
+The algorithms are evaluated using deterministic randomly generated grids containing obstacles and weighted terrain.
 
-Example results:
+The benchmark:
+- Tests grid sizes from 5 × 5 to 50 × 50.
+- Uses multiple repetitions for execution-time measurements.
+- Measures explored nodes, execution time, and path cost.
+- Generates comparative performance graphs.
+- Checks the optimal-cost agreement between Dijkstra and A*.
 
-| Grid size | Algorithm | Path cost | Explored nodes |
-| 5 × 5 | BFS | 12 | 21 |
-| 5 × 5 | Dijkstra | 8 | 17 |
-| 5 × 5 | A* | 8 | 14 |
-| 20 × 20 | BFS | 73 | 325 |
-| 20 × 20 | Dijkstra | 38 | 323 |
-| 20 × 20 | A* | 38 | 118 |
-| 50 × 50 | BFS | 135 | 2000 |
-| 50 × 50 | Dijkstra | 105 | 1994 |
-| 50 × 50 | A* | 105 | 650 |
+### Benchmark Visualizations
 
-These results illustrate that BFS minimizes the number of steps rather than the total traversal cost, whereas Dijkstra and A* find minimum-cost paths. In these benchmark scenarios, A* explores fewer nodes than Dijkstra.
+**Explored Nodes**
 
-*Note: Results correspond to specific deterministic test scenarios and are not universal performance guarantees.*
-
-## Benchmark Visualisation
-
-The benchmark compares BFS, Dijkstra and A* across five grid sizes, using randomly generated obstacles and weighted terrain costs.
-
-### Explored Nodes
 ![Explored Nodes](results/explored_nodes.png)
 
-### Execution Time
+**Execution Time**
+
 ![Execution Time](results/execution_time.png)
 
-### Path Cost
+**Path Cost**
+
 ![Path Cost](results/path_cost.png)
 
 ### Key Findings
 
-On the 50 × 50 benchmark grid, A* explored 67.4% fewer nodes than Dijkstra while achieving the same optimal path cost. It also ran approximately 3.17 times faster in this experiment.
+- BFS minimizes the number of steps, but does not necessarily minimize traversal cost in weighted environments.
+- Dijkstra guarantees an optimal minimum-cost path for non-negative movement costs.
+- A* uses a heuristic to guide exploration toward the goal.
+- In the tested scenarios, A* generally explores fewer nodes than Dijkstra while maintaining optimal path costs.
 
-These results demonstrate the benefits of heuristic-based pathfinding in the tested environment.
+*Benchmark results depend on grid configuration, obstacle placement, and terrain costs.*
 
 ## Installation
 
@@ -80,7 +91,7 @@ git clone https://github.com/hanedkatia/autonomous-robot-navigation.git
 cd autonomous-robot-navigation
 ```
 
-Install the dependencies:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -88,13 +99,19 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run the main simulation:
+Run the robot navigation simulation:
 
 ```bash
-python main.py
+python run_simulation.py
 ```
 
-Run the benchmark:
+Run the algorithm comparison with dynamic obstacles:
+
+```bash
+python compare_algorithms.py
+```
+
+Run the performance benchmark:
 
 ```bash
 python benchmark.py
@@ -108,17 +125,20 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-The tests cover:
+The test suite covers:
 - Path existence.
-- Shortest-path behavior of BFS.
+- BFS shortest-path behavior.
 - Optimal-cost agreement between Dijkstra and A*.
 - Unreachable goals.
 - Start and goal being the same position.
+- Robot navigation with dynamic obstacles.
+- Failure when no valid path exists.
 
 ## Technologies
 
 - Python
 - Algorithm design and graph search
+- BFS, Dijkstra, and A*
 - Data structures: queues, priority queues, dictionaries, and sets
 - Matplotlib
 - Pytest
@@ -126,10 +146,9 @@ The tests cover:
 
 ## Future Improvements
 
-- Implement additional heuristic functions.
-- Extend the environment to support more complex movement models.
-- Explore dynamic obstacles.
-- Investigate reinforcement learning approaches for autonomous navigation.
+- Additional heuristic functions.
+- More complex robot movement models.
+- Reinforcement learning for autonomous navigation.
 
 ## Author
 

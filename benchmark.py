@@ -53,9 +53,11 @@ def generate_scenario(size, seed):
     raise RuntimeError("Could not generate a connected grid.")
 
 
+
 def benchmark():
 
     import os
+    import statistics
 
     sizes = [5, 10, 20, 30, 50]
     repetitions = 10
@@ -67,52 +69,50 @@ def benchmark():
         "A*": {"nodes": [], "time": [], "cost": []}
     }
 
+    algorithms = [
+        ("BFS", bfs),
+        ("Dijkstra", dijkstra),
+        ("A*", a_star)
+    ]
+
     print("\n========== RANDOM GRID BENCHMARK ==========")
-    print(
-        f"{'Size':<10} {'Algorithm':<12} "
-        f"{'Cost':<10} {'Nodes':<10} {'Time (ms)':<12}"
-    )
+    print(f"{'Size':<10} {'Algorithm':<12} {'Cost':<10} {'Nodes':<10} {'Time (ms)':<12}")
     print("-" * 60)
 
-    # Run benchmarks
     for size in sizes:
 
         benchmark_data["sizes"].append(size)
 
-        grid, start, goal = generate_scenario(
-            size, seed=42 + size
-        )
-
-        algorithms = [
-            ("BFS", bfs),
-            ("Dijkstra", dijkstra),
-            ("A*", a_star)
-        ]
+        grid, start, goal = generate_scenario(size, seed=42 + size)
 
         results = {}
 
         for name, algorithm in algorithms:
 
-            total_time = 0
+            times = []
+            nodes = []
 
             for _ in range(repetitions):
+
                 start_time = time.perf_counter()
                 path, explored = algorithm(grid, start, goal)
-                total_time += time.perf_counter() - start_time
+                times.append((time.perf_counter() - start_time) * 1000)
+                nodes.append(explored)
 
-            average_time = (total_time / repetitions) * 1000
             cost = calculate_path_cost(grid, path)
+
+            average_time = statistics.mean(times)
+            average_nodes = statistics.mean(nodes)
+
             results[name] = cost
 
-            benchmark_data[name]["nodes"].append(explored)
+            benchmark_data[name]["nodes"].append(average_nodes)
             benchmark_data[name]["time"].append(average_time)
             benchmark_data[name]["cost"].append(cost)
 
             print(
-                f"{size}x{size:<7} "
-                f"{name:<12} "
-                f"{cost:<10} "
-                f"{explored:<10} "
+                f"{size}x{size:<7} {name:<12} "
+                f"{cost:<10} {average_nodes:<10.1f} "
                 f"{average_time:.3f}"
             )
 
@@ -120,14 +120,13 @@ def benchmark():
             f"Optimality check failed for size {size}"
         )
 
-        print("Optimality check: PASSED\n")
+        print("Dijkstra / A* optimality check: PASSED\n")
 
-    # Generate benchmark graphs
     os.makedirs("results", exist_ok=True)
 
     for metric, ylabel, filename in [
-        ("nodes", "Explored nodes", "explored_nodes"),
-        ("time", "Execution time (ms)", "execution_time"),
+        ("nodes", "Average explored nodes", "explored_nodes"),
+        ("time", "Average execution time (ms)", "execution_time"),
         ("cost", "Path cost", "path_cost")
     ]:
 
