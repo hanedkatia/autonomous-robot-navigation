@@ -1,6 +1,7 @@
 from src.robot_navigation.grid import Grid
 from src.robot_navigation.algorithms import a_star
 from src.robot_navigation.simulation import RobotSimulation
+from src.robot_navigation.visualization import animate_simulation
 
 
 def main():
@@ -19,13 +20,13 @@ def main():
         start=start,
         goal=goal,
         algorithm=a_star,
-        dynamic_obstacles={2: (0,3) }
+        dynamic_obstacles={2: (0, 3)}
     )
 
-    success = robot.run()
+    animate_simulation(grid, robot)
 
     print("\n========== SIMULATION RESULTS ==========")
-    print(f"Goal reached: {success}")
+    print(f"Goal reached: {robot.success}")
     print(f"Final position: {robot.position}")
     print(f"Number of moves: {len(robot.history) - 1}")
     print(f"Trajectory: {robot.history}")
